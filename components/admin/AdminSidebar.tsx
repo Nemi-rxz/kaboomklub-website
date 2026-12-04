@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import LogoutButton from "./LogoutButton";
 
 const nav = [
@@ -19,14 +20,23 @@ const nav = [
   { href: "/admin/settings", label: "Settings", icon: "⚙" },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({
+  onNavigate,
+}: {
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+
+  // Close the mobile drawer whenever the route changes.
+  useEffect(() => {
+    onNavigate?.();
+  }, [pathname, onNavigate]);
 
   return (
     <aside className="flex h-full w-56 shrink-0 flex-col border-r border-[#2a2a2a] bg-[#111111]">
       {/* Logo */}
-      <div className="border-b border-[#2a2a2a] px-5 py-4">
-        <Link href="/admin" className="block">
+      <div className="flex items-start justify-between border-b border-[#2a2a2a] px-5 py-4">
+        <Link href="/admin" onClick={onNavigate} className="block">
           <span className="text-base font-black uppercase tracking-tight text-white">
             Kaboom<span className="text-[#b3241b]">Klub</span>
           </span>
@@ -34,6 +44,27 @@ export default function AdminSidebar() {
             Admin
           </span>
         </Link>
+        <button
+          type="button"
+          onClick={onNavigate}
+          aria-label="Close admin navigation"
+          className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center text-white/40 transition-colors hover:text-white lg:hidden"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 2l10 10M12 2L2 12"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
       </div>
 
       {/* Nav */}
@@ -48,6 +79,7 @@ export default function AdminSidebar() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={onNavigate}
                   className={`flex items-center gap-3 rounded px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] transition-colors ${
                     isActive
                       ? "bg-[#b3241b] text-white"

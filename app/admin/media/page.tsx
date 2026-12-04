@@ -23,7 +23,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const start = total === 0 ? 0 : skip + 1;
   const end = Math.min(skip + PAGE_SIZE, total);
   const hrefBase = (p: number) => `?${new URLSearchParams({ ...(q ? { q } : {}), ...(p > 1 ? { page: String(p) } : {}) }).toString()}`;
-  return <div className="p-8 text-white">
+  return <div className="p-4 sm:p-6 lg:p-8 text-white">
     <div className="mb-8">
       <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#b3241b]">Asset Manager</p>
       <h1 className="mt-2 text-3xl font-black uppercase">Media Library</h1>

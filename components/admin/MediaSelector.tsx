@@ -329,7 +329,7 @@ function UploadPicker({ onDone }: { onDone: (url: string) => void }) {
           name="tags"
           type="text"
           placeholder="cover, artist, interview"
-          className="mt-2 block w-64 border border-white/10 bg-black px-3 py-2.5 text-xs text-white outline-none"
+          className="mt-2 block w-full border border-white/10 bg-black px-3 py-2.5 text-xs text-white outline-none sm:w-64"
         />
       </label>
       <button className="bg-[#b3241b] px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-white">
