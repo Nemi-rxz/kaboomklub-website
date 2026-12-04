@@ -9,6 +9,7 @@ import EventListLd from "@/components/seo/EventListLd";
 
 export const metadata: Metadata = {
   title: "Events",
+  alternates: { canonical: "/events" },
   description:
     "Concerts, festivals, music events, industry mixers and cultural events across Africa — curated by KaboomKlub.",
 };

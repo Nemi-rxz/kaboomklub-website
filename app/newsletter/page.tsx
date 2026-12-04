@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import EditorialFooter from "@/components/EditorialFooter";
 import EditorialNavbar from "@/components/EditorialNavbar";
 import PostCard from "@/components/PostCard";
 import { getPublicSiteConfig, getLatestPosts } from "@/lib/posts";
 import NewsletterSignup from "./NewsletterSignup";
+
+export const metadata: Metadata = {
+  title: "Newsletter",
+  alternates: { canonical: "/newsletter" },
+  description:
+    "Join The Kaboomklub Brief — the week in African music, culture, business and entertainment, delivered to your inbox. Free and weekly, unsubscribe anytime.",
+};
 
 const whatWeCover = [
   { label: "Music", desc: "New releases, artist news, Afrobeats, emerging acts and the records shaping the conversation." },

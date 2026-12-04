@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import CookieSettingsButton from "@/components/CookieSettingsButton";
 
 const sections = [
   { href: "/music", label: "Music" },
@@ -173,6 +174,24 @@ export default function EditorialFooter() {
               </Link>
             ))}
           </div>
+        </div>
+
+        {/* Legal */}
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#f7f3ea]/10 pt-6">
+          {[
+            { label: "Privacy Policy", href: "/privacy" },
+            { label: "Cookie Policy", href: "/cookie-policy" },
+            { label: "Terms of Service", href: "/terms" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="text-[10px] font-black uppercase tracking-[0.15em] text-[#f7f3ea]/45 transition-colors hover:text-[#f2c14e]"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <CookieSettingsButton className="text-[10px] font-black uppercase tracking-[0.15em] text-[#f7f3ea]/45 transition-colors hover:text-[#f2c14e]" />
         </div>
       </div>
     </footer>

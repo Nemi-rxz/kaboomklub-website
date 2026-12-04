@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import EditorialFooter from "@/components/EditorialFooter";
 import EditorialNavbar from "@/components/EditorialNavbar";
 import PostCard from "@/components/PostCard";
-import { getPostBySlug, getPosts, getPostsByCategory, getSiteSettings } from "@/lib/posts";
+import { getPostBySlug, getPosts, getPostsByCategory, getSiteSettings, canonicalBaseUrl } from "@/lib/posts";
 import PublicImage from "@/components/PublicImage";
 import NewsArticleLd from "@/components/seo/NewsArticleLd";
 
@@ -18,19 +18,23 @@ export async function generateMetadata({ params }: StoryPageProps): Promise<Meta
 
   if (!post) return { title: "Story | KaboomKlub" };
 
+  const shareImage = post.socialImage || post.image || "/kaboomklub-icon.jpg";
+
   return {
     title: post.seoTitle || post.title,
     description: post.seoDescription || post.excerpt,
+    alternates: { canonical: `/story/${slug}` },
     openGraph: {
       title: post.seoTitle || post.title,
       description: post.seoDescription || post.excerpt,
-      images: post.socialImage ? [post.socialImage] : [],
+      images: [shareImage],
       type: "article",
     },
     twitter: {
       card: "summary_large_image",
       title: post.seoTitle || post.title,
       description: post.seoDescription || post.excerpt,
+      images: [shareImage],
     },
   };
 }
@@ -48,8 +52,8 @@ export default async function StoryPage({ params }: StoryPageProps) {
   let settings: Awaited<ReturnType<typeof getSiteSettings>> = null;
   try { settings = await getSiteSettings(); } catch { settings = null; }
   const s = settings as Record<string, any> | null;
-  const siteUrl = (s && typeof s.siteUrl === "string" && s.siteUrl.trim()) || "https://kaboomklub.com";
-  const canonical = `${siteUrl.replace(/\/$/, "")}/story/${post.slug}`;
+  const siteUrl = canonicalBaseUrl(s?.siteUrl as string | undefined);
+  const canonical = `${siteUrl}/story/${post.slug}`;
 
   const logoUrl = s && typeof s.logoUrl === "string" && s.logoUrl.trim().length > 0
     ? /^https?:\/\//i.test(s.logoUrl)

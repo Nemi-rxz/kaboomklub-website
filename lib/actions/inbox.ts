@@ -18,6 +18,8 @@ const SubmitSchema = z.object({
   title: z.string().default(""),
   description: z.string().default(""),
   links: z.string().default(""),
+  // Spam honeypot — must stay empty for genuine submissions.
+  website: z.string().optional().default(""),
 });
 
 export type SubmitFormState = { success?: boolean; error?: string; fieldErrors?: Record<string, string[]> } | null;
@@ -25,8 +27,10 @@ export type SubmitFormState = { success?: boolean; error?: string; fieldErrors?:
 export async function submitFormAction(_prev: SubmitFormState, formData: FormData): Promise<SubmitFormState> {
   const parsed = SubmitSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+  const { website, ...data } = parsed.data;
+  if (website) return { success: true }; // Honeypot tripped — silently discard.
   await connectDB();
-  await SubmissionModel.create(parsed.data);
+  await SubmissionModel.create(data);
   return { success: true };
 }
 
@@ -40,6 +44,8 @@ const InquirySchema = z.object({
   budget: z.string().default(""),
   timeline: z.string().default(""),
   description: z.string().min(10, "Please describe your project"),
+  // Spam honeypot — must stay empty for genuine submissions.
+  website: z.string().optional().default(""),
 });
 
 export type InquiryFormState = { success?: boolean; error?: string; fieldErrors?: Record<string, string[]> } | null;
@@ -47,8 +53,10 @@ export type InquiryFormState = { success?: boolean; error?: string; fieldErrors?
 export async function contactFormAction(_prev: InquiryFormState, formData: FormData): Promise<InquiryFormState> {
   const parsed = InquirySchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+  const { website, ...data } = parsed.data;
+  if (website) return { success: true }; // Honeypot tripped — silently discard.
   await connectDB();
-  await InquiryModel.create(parsed.data);
+  await InquiryModel.create(data);
   return { success: true };
 }
 
@@ -56,6 +64,8 @@ export async function contactFormAction(_prev: InquiryFormState, formData: FormD
 const NewsletterSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   firstName: z.string().default(""),
+  // Spam honeypot — must stay empty for genuine submissions.
+  website: z.string().optional().default(""),
 });
 
 export type NewsletterFormState = { success?: boolean; error?: string; alreadySubscribed?: boolean; fieldErrors?: Record<string, string[]> } | null;
@@ -63,9 +73,11 @@ export type NewsletterFormState = { success?: boolean; error?: string; alreadySu
 export async function newsletterSubscribeAction(_prev: NewsletterFormState, formData: FormData): Promise<NewsletterFormState> {
   const parsed = NewsletterSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
+  const { website, ...data } = parsed.data;
+  if (website) return { success: true }; // Honeypot tripped — silently discard.
   await connectDB();
 
-  const existing = await SubscriberModel.findOne({ email: parsed.data.email });
+  const existing = await SubscriberModel.findOne({ email: data.email });
   if (existing) {
     if (existing.status === "ACTIVE") return { alreadySubscribed: true };
     // Reactivate
@@ -75,7 +87,7 @@ export async function newsletterSubscribeAction(_prev: NewsletterFormState, form
   }
 
   const unsubscribeToken = crypto.randomBytes(32).toString("hex");
-  await SubscriberModel.create({ ...parsed.data, unsubscribeToken });
+  await SubscriberModel.create({ ...data, unsubscribeToken });
   return { success: true };
 }
 

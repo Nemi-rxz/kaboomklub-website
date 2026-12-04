@@ -1,7 +1,8 @@
 /**
- * middleware.ts
+ * proxy.ts
  * Protects all /admin/* routes except /admin/login.
- * Runs on the Edge Runtime — only uses jose (no Node-only imports).
+ * Replaces the deprecated `middleware.ts` convention (Next.js 16).
+ * Only uses jose (no Node-only imports).
  */
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
@@ -14,7 +15,7 @@ function getSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Allow the login page through

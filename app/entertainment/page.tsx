@@ -8,6 +8,7 @@ import { getPostsByCategory } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Entertainment",
+  alternates: { canonical: "/entertainment" },
   description:
     "Nollywood, film, TV, streaming, concerts, festivals, pop culture and the entertainment stories shaping Africa.",
 };

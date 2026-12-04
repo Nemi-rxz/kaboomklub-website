@@ -7,6 +7,7 @@ import { categories, getPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "All Stories",
+  alternates: { canonical: "/stories" },
   description:
     "Browse every story from KaboomKlub — African music, entertainment, culture, business, and original features.",
 };

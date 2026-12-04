@@ -8,6 +8,7 @@ import { getPostsByCategory, getPlaylists, getFeaturedArtists } from "@/lib/post
 
 export const metadata: Metadata = {
   title: "Music",
+  alternates: { canonical: "/music" },
   description:
     "African music news, Afrobeats, new releases, artist discovery, music business, reviews and the stories shaping the sound of Africa.",
 };

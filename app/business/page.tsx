@@ -8,6 +8,7 @@ import { getPostsByCategory, getPostsByContentFormat } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Business",
+  alternates: { canonical: "/business" },
   description:
     "Music business, creative economy, startups, entrepreneurship, technology and the systems behind growth in Africa.",
 };

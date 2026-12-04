@@ -6,6 +6,7 @@ import { getServices } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Services",
+  alternates: { canonical: "/services" },
   description:
     "KaboomKlub creative and media services — brand design, campaigns, playlist pitching, press releases, artist features and more for artists, labels and brands.",
 };

@@ -6,6 +6,7 @@ import { getPublicSiteConfig, categories } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { canonical: "/about" },
   description:
     "About KaboomKlub — an African digital media platform covering music, entertainment, culture and business. Powered by Fish Art X.",
 };

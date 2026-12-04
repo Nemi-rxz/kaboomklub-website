@@ -18,7 +18,19 @@ export async function generateMetadata({ params }: ArtistPageProps): Promise<Met
   return {
     title: `${artist.name} — Artist Profile`,
     description: artist.bio,
-    openGraph: { title: artist.name, description: artist.bio },
+    alternates: { canonical: `/artists/${slug}` },
+    openGraph: {
+      title: `${artist.name} — Artist Profile`,
+      description: artist.bio,
+      ...(artist.image ? { images: [artist.image] } : {}),
+      type: "profile",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${artist.name} — Artist Profile`,
+      description: artist.bio,
+      ...(artist.image ? { images: [artist.image] } : {}),
+    },
   };
 }
 

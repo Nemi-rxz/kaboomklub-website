@@ -7,6 +7,7 @@ import { getPlaylists } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Playlists",
+  alternates: { canonical: "/playlists" },
   description:
     "KaboomKlub playlists — Afrobeats, new music, discovery, mood and genre playlists curated for African music culture.",
 };

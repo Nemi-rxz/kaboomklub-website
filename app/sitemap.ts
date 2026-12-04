@@ -2,9 +2,6 @@ import type { MetadataRoute } from "next";
 import {
   getPosts,
   getArtists,
-  getPlaylists,
-  getEvents,
-  getVideos,
   getPublicSiteConfig,
 } from "@/lib/posts";
 
@@ -13,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (config.baseUrl?.trim() || "https://www.kaboomklub.com").replace(/\/$/, "");
   const now = new Date();
 
+  // Indexable, stable top-level routes. Utility pages (/search) and
+  // duplicate aliases (/videos) are intentionally excluded.
   const staticPaths = [
     "/",
     "/music",
@@ -24,30 +23,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/artists",
     "/playlists",
     "/video",
-    "/videos",
     "/events",
     "/newsletter",
-    "/search",
     "/about",
     "/contact",
     "/advertise",
     "/services",
     "/submit",
+    "/privacy",
+    "/cookie-policy",
+    "/terms",
   ];
 
   const staticEntries: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: `${base}${path}`,
     lastModified: now,
-    changeFrequency: "weekly",
+    changeFrequency: path === "/" ? "daily" : "weekly",
     priority: path === "/" ? 1.0 : 0.7,
   }));
 
-  const [posts, artists, playlists, events, videos] = await Promise.all([
+  const [posts, artists] = await Promise.all([
     getPosts().catch(() => []),
     getArtists().catch(() => []),
-    getPlaylists().catch(() => []),
-    getEvents().catch(() => []),
-    getVideos().catch(() => []),
   ]);
 
   const categoryPaths = ["music", "entertainment", "culture", "business", "features"];
@@ -62,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const updated = p.updatedDate ? new Date(String(p.updatedDate)) : p.date ? new Date(String(p.date)) : now;
     return {
       url: `${base}/story/${p.slug}`,
-      lastModified: updated,
+      lastModified: Number.isNaN(updated.getTime()) ? now : updated,
       changeFrequency: "monthly",
       priority: 0.9,
     };
@@ -75,34 +72,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const playlistEntries: MetadataRoute.Sitemap = playlists.map(() => ({
-    url: `${base}/playlists`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
-
-  const eventEntries: MetadataRoute.Sitemap = events.map(() => ({
-    url: `${base}/events`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
-
-  const videoEntries: MetadataRoute.Sitemap = videos.map(() => ({
-    url: `${base}/video`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
-
   return [
     ...staticEntries,
     ...categoryEntries,
     ...storyEntries,
     ...artistEntries,
-    ...playlistEntries,
-    ...eventEntries,
-    ...videoEntries,
   ];
 }

@@ -24,6 +24,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: `${category.label} — African Music, Culture, Business & Entertainment`,
     description: category.description,
+    alternates: { canonical: `/category/${slug}` },
+    openGraph: {
+      title: `${category.label} — African Music, Culture, Business & Entertainment`,
+      description: category.description,
+      type: "website",
+    },
   };
 }
 

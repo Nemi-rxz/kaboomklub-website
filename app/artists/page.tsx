@@ -8,6 +8,7 @@ import PublicImage from "@/components/PublicImage";
 
 export const metadata: Metadata = {
   title: "Artists",
+  alternates: { canonical: "/artists" },
   description:
     "Discover African artists — emerging voices, established acts, producers and the people shaping African music.",
 };

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import EditorialFooter from "@/components/EditorialFooter";
 import EditorialNavbar from "@/components/EditorialNavbar";
+import Honeypot from "@/components/Honeypot";
 import { submitFormAction, type SubmitFormState } from "@/lib/actions/inbox";
 
 const submissionTypes = [
@@ -81,20 +82,42 @@ export default function SubmitPage() {
                 <h2 className="mt-2 text-3xl font-black uppercase tracking-tight">Send Your Details</h2>
               </div>
               <form action={formAction} className="space-y-5">
+                <Honeypot />
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <input name="submitterName" required placeholder="Your name *" className="border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
-                  <input name="artistCompany" placeholder="Artist / company" className="border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                  <div>
+                    <label htmlFor="submitter-name" className="sr-only">Your name (required)</label>
+                    <input id="submitter-name" name="submitterName" required placeholder="Your name *" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                  </div>
+                  <div>
+                    <label htmlFor="artist-company" className="sr-only">Artist or company</label>
+                    <input id="artist-company" name="artistCompany" placeholder="Artist / company" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                  </div>
                 </div>
-                <input name="email" type="email" required placeholder="Email address *" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                <div>
+                  <label htmlFor="submit-email" className="sr-only">Email address (required)</label>
+                  <input id="submit-email" name="email" type="email" required placeholder="Email address *" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                </div>
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <select name="type" required defaultValue="" className="border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]">
-                    <option value="" disabled>Submission type *</option>
-                    {submissionTypes.map((type) => <option key={type.id} value={type.id}>{type.title}</option>)}
-                  </select>
-                  <input name="title" placeholder="Title / subject" className="border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                  <div>
+                    <label htmlFor="submission-type" className="sr-only">Submission type (required)</label>
+                    <select id="submission-type" name="type" required defaultValue="" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]">
+                      <option value="" disabled>Submission type *</option>
+                      {submissionTypes.map((type) => <option key={type.id} value={type.id}>{type.title}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="submission-title" className="sr-only">Title or subject</label>
+                    <input id="submission-title" name="title" placeholder="Title / subject" className="w-full border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                  </div>
                 </div>
-                <textarea name="description" required rows={6} placeholder="Tell us about your submission *" className="w-full resize-y border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
-                <textarea name="links" rows={3} placeholder="Relevant links (streaming, press kit, socials)" className="w-full resize-y border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                <div>
+                  <label htmlFor="submission-description" className="sr-only">Tell us about your submission (required)</label>
+                  <textarea id="submission-description" name="description" required rows={6} placeholder="Tell us about your submission *" className="w-full resize-y border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                </div>
+                <div>
+                  <label htmlFor="submission-links" className="sr-only">Relevant links</label>
+                  <textarea id="submission-links" name="links" rows={3} placeholder="Relevant links (streaming, press kit, socials)" className="w-full resize-y border border-[#17120c]/20 bg-white px-4 py-3 text-sm outline-none focus:border-[#17120c]" />
+                </div>
                 <button type="submit" disabled={isPending} className="bg-[#17120c] px-10 py-4 text-[10px] font-black uppercase tracking-[0.25em] text-[#f7f3ea] transition-colors hover:bg-[#b3241b] disabled:opacity-50">
                   {isPending ? "Sending..." : "Send Submission ->"}
                 </button>

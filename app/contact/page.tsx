@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import EditorialFooter from "@/components/EditorialFooter";
 import EditorialNavbar from "@/components/EditorialNavbar";
+import Honeypot from "@/components/Honeypot";
 import { contactFormAction, type InquiryFormState } from "@/lib/actions/inbox";
 
 const serviceOptions = [
@@ -84,6 +85,7 @@ export default function ContactPage() {
               </div>
 
               <form className="space-y-6" action={formAction}>
+                <Honeypot />
                 {/* Name + Company */}
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>

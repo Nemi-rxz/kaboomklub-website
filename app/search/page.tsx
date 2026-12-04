@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Search",
   description:
     "Search KaboomKlub — find stories, artists, topics and more across African music, entertainment, culture and business.",
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage() {

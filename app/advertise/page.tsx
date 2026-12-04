@@ -5,6 +5,7 @@ import EditorialNavbar from "@/components/EditorialNavbar";
 
 export const metadata: Metadata = {
   title: "Advertise & Partner",
+  alternates: { canonical: "/advertise" },
   description:
     "Advertise with KaboomKlub — reach young, culturally engaged African audiences through sponsored content, digital campaigns, playlist promotion, and media partnerships.",
 };

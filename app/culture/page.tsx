@@ -8,6 +8,7 @@ import { getPostsByCategory } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Culture",
+  alternates: { canonical: "/culture" },
   description:
     "African culture, fashion, lifestyle, youth culture, digital trends and the creative movements shaping identity.",
 };

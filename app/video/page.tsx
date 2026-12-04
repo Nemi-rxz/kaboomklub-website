@@ -8,6 +8,7 @@ import PublicImage from "@/components/PublicImage";
 
 export const metadata: Metadata = {
   title: "Video",
+  alternates: { canonical: "/video" },
   description:
     "KaboomKlub video content — artist interviews, music features, event coverage, and multimedia from across African music and culture.",
 };

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import Script from "next/script";
 import { Suspense } from "react";
 import "./globals.css";
 import OrganizationLd from "@/components/seo/OrganizationLd";
-import { getSiteSettings } from "@/lib/posts";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
+import CookieConsent from "@/components/CookieConsent";
+import { getSiteSettings, canonicalBaseUrl } from "@/lib/posts";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
   description:
     "Discover the music, people, ideas and stories shaping Africa's culture and creative economy. KaboomKlub covers African music, Afrobeats, entertainment, culture, and business.",
   metadataBase: new URL("https://www.kaboomklub.com"),
+  applicationName: "KaboomKlub",
+  authors: [{ name: "KaboomKlub" }],
+  creator: "KaboomKlub",
+  publisher: "KaboomKlub",
+  formatDetection: { telephone: false, email: false, address: false },
   icons: {
     icon: [{ url: "/kaboomklub-icon.jpg", type: "image/jpeg" }],
     shortcut: [{ url: "/kaboomklub-icon.jpg", type: "image/jpeg" }],
@@ -65,9 +71,7 @@ async function OrgLd() {
     settings = null;
   }
 
-  const siteUrl =
-    (settings && typeof (settings as any)?.siteUrl === "string" && (settings as any).siteUrl.trim()) ||
-    "https://www.kaboomklub.com";
+  const siteUrl = canonicalBaseUrl(settings?.siteUrl);
 
   const s = settings as Record<string, any> | null;
   const socialCandidates = s
@@ -109,24 +113,8 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-[#f7f3ea] text-[#17120c]">
         <Suspense fallback={<div className="min-h-screen bg-[#f7f3ea]" />}>{children}</Suspense>
-        {GA_MEASUREMENT_ID ? (
-          <>
-            <Script
-              strategy="afterInteractive"
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-            />
-            <Script
-              id="ga-init"
-              strategy="afterInteractive"
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}', { anonymize_ip: true });`,
-              }}
-            />
-          </>
-        ) : null}
+        <GoogleAnalytics measurementId={GA_MEASUREMENT_ID} />
+        <CookieConsent />
       </body>
     </html>
   );

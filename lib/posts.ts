@@ -15,6 +15,12 @@ export const siteConfig = {
   tagline: "African Music, Culture, Business & Entertainment",
   handle: "@kaboomklub",
   baseUrl: "https://www.kaboomklub.com",
+  /**
+   * Canonical production host. The apex domain (`kaboomklub.com`) redirects to
+   * this host, so every generated URL (canonicals, sitemap, robots, JSON-LD)
+   * must use it to avoid emitting duplicate-host signals to search engines.
+   */
+  canonicalHost: "www.kaboomklub.com",
   newsletterName: "The Kaboomklub Brief",
   newsletterDescription: "The week in African music, culture, business and entertainment — delivered to your inbox.",
   mission: "Discover the music, people, ideas and stories shaping Africa's culture and creative economy.",
@@ -92,8 +98,25 @@ export async function getSiteSettings() {
   try { return await SiteSettingsModel.findOne({ key: "main" }).lean(); } catch { return null; }
 }
 
+/**
+ * Resolves any configured site URL to the canonical origin. Guarantees an HTTPS
+ * origin on the canonical host (apex `kaboomklub.com` is upgraded to the `www`
+ * host) so that canonicals, the sitemap, robots.txt and JSON-LD never disagree.
+ */
+export function canonicalBaseUrl(value?: string | null): string {
+  const raw = (value && value.trim()) || siteConfig.baseUrl;
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    url.protocol = "https:";
+    if (url.hostname === "kaboomklub.com") url.hostname = siteConfig.canonicalHost;
+    return url.origin;
+  } catch {
+    return siteConfig.baseUrl;
+  }
+}
+
 export async function getPublicSiteConfig() {
   const settings = await getSiteSettings();
   if (!settings) return siteConfig;
-  return { ...siteConfig, name: settings.siteName || siteConfig.name, tagline: settings.tagline || siteConfig.tagline, baseUrl: settings.siteUrl || siteConfig.baseUrl, newsletterName: settings.newsletterName || siteConfig.newsletterName, newsletterDescription: settings.newsletterDescription || siteConfig.newsletterDescription, mission: settings.shortDescription || siteConfig.mission };
+  return { ...siteConfig, name: settings.siteName || siteConfig.name, tagline: settings.tagline || siteConfig.tagline, baseUrl: canonicalBaseUrl(settings.siteUrl), newsletterName: settings.newsletterName || siteConfig.newsletterName, newsletterDescription: settings.newsletterDescription || siteConfig.newsletterDescription, mission: settings.shortDescription || siteConfig.mission };
 }

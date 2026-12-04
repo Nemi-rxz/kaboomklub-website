@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import EditorialFooter from "@/components/EditorialFooter";
 import EditorialNavbar from "@/components/EditorialNavbar";
 import MajorHeadline from "@/components/MajorHeadline";
@@ -14,6 +15,10 @@ import {
   getTrendingPosts,
   getPublicSiteConfig,
 } from "@/lib/posts";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const featuredPost = await getFeaturedPost();
@@ -293,8 +298,14 @@ export default async function Home() {
               </div>
               <div className="flex flex-col justify-center gap-4">
                 <div className="flex flex-col gap-3 sm:flex-row">
+                  <label htmlFor="home-newsletter-email" className="sr-only">
+                    Email address for The Kaboomklub Brief newsletter
+                  </label>
                   <input
+                    id="home-newsletter-email"
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     placeholder="YOUR EMAIL ADDRESS"
                     className="newsletter-input flex-1 border border-[#17120c] bg-[#17120c] px-5 py-4 text-[11px] font-bold text-[#f7f3ea] outline-none placeholder:text-[#f7f3ea]/40"
                   />

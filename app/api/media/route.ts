@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { MediaModel } from "@/lib/models/Media";
-import { requireSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 100;
@@ -24,7 +24,10 @@ type MediaItem = {
 
 export async function GET(request: Request) {
   try {
-    await requireSession();
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const q = (searchParams.get("q") ?? "").trim();
     const page = Math.max(1, Number(searchParams.get("page")) || 1);

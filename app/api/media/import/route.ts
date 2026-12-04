@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { MediaModel } from "@/lib/models/Media";
-import { requireSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
 import {
   CLOUDINARY_FOLDER,
   hasCloudinaryConfig,
@@ -39,7 +39,10 @@ function isPrivateHost(host: string): boolean {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireSession();
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = (await request.json().catch(() => null)) as {
       url?: string;
       tags?: string;

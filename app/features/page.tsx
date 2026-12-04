@@ -8,6 +8,7 @@ import { getPostsByCategory, getPostsByContentFormat } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Features",
+  alternates: { canonical: "/features" },
   description:
     "Original KaboomKlub editorial — interviews, artist spotlights, profiles, explainers and deep dives.",
 };
