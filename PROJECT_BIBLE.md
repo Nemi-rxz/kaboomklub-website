@@ -87,6 +87,9 @@ kaboomklub-app/
 │   ├── events/page.tsx          # Events + EventList JSON-LD
 │   ├── video/page.tsx + videos page (both routes)
 │   ├── services/ advertise/ submit/ contact/ newsletter/ about/ search/
+│   ├── privacy/ cookie-policy/ terms/   # Legal pages (LegalLayout.tsx + lib/legal.ts)
+│   ├── (auth)/layout.tsx           # noindex metadata for /admin/login
+│   ├── not-found.tsx               # Custom 404
 │   ├── api/
 │   │   ├── upload/route.ts        # Computer upload → Cloudinary → Media record
 │   │   ├── media/
@@ -105,6 +108,9 @@ kaboomklub-app/
 ├── components/
 │   ├── PublicImage.tsx             # Cloudinary-safe renderer + unoptimized for externals
 │   ├── EditorialNavbar / Footer / MajorHeadline / PostCard
+│   ├── CookieConsent.tsx / CookieSettingsButton.tsx / GoogleAnalytics.tsx   # Consent + gated GA
+│   ├── Honeypot.tsx                # Hidden spam-trap field for public forms
+│   ├── LegalLayout.tsx             # Shared shell for privacy/cookie/terms pages
 │   ├── admin/
 │   │   └── MediaSelector.tsx     # 5-mode picker: Library / Upload / Import URL / External / None
 │   └── seo/ (4 JSON-LD helpers: OrganizationLd / WebsiteLd / NewsArticleLd / EventListLd
@@ -113,11 +119,13 @@ kaboomklub-app/
 │   ├── db.ts                   # connectDB() singleton
 │   ├── auth.ts / session handling
 │   ├── cloudinary.ts            # Cloudinary SDK singleton + helpers
+│   ├── consent.ts               # Cookie-consent storage + custom DOM events
+│   ├── legal.ts                 # Legal entity config for privacy/cookie/terms pages
 │   ├── actions/              # Server actions: posts / artists / playlists / events / videos / media / services / submissions / inquiries / newsletter / settings
 │   └── models/                 # Mongoose schemas: Post / Artist / Playlist / Event / Video / Service / Subscriber / Inquiry / Submission / SiteSettings / Media / AdminUser
 ├── types/ (blog.ts / platform.ts)
 ├── scripts/migrate.ts              # seed + JSON→Mongo migration (seed admin)
-├── middleware.ts                 # Edge-level /admin:* and /api/admin:* gate
+├── proxy.ts                 # Edge-level /admin:* and /api/admin:* gate (Next 16 rename of middleware.ts)
 ├── next.config.ts / postcss.config.mjs / tsconfig.json / eslint.config.mjs
 └── .env.local.example             # Example env vars template
 ```
@@ -140,6 +148,7 @@ kaboomklub-app/
 | `/events` | ✅ Live | Events + EventList JSON-LD |
 | `/video` `/videos` | ✅ Live | Video section (both) |
 | `/services` `/advertise` `/submit` `/contact` `/newsletter` `/about` `/search` | ✅ Live | Commercial & utilities |
+| `/privacy` `/cookie-policy` `/terms` | ✅ Live | Legal pages via shared `LegalLayout` |
 
 ### API / ADMIN & API
 
@@ -199,7 +208,7 @@ getPlaylists / getServices / getServiceBySlug / getEvents / getArtists / getFeat
 ## 8. CMS IMPLEMENTATION
 
 ### Authentication
-- Edge `middleware.ts` gate for `/admin/*` and `/api/admin/*` verifies JWT before the route executes
+- Edge `proxy.ts` gate for `/admin/*` and `/api/admin/*` verifies JWT before the route executes (returns `401` JSON for `/api/admin/*`, redirects pages to `/admin/login`)
 - Additional `requireSession()` called first in every protected server component / server action / route handler
 - Cookie `kk_admin_session` 604 800s httpOnly sameSite=lax secure=prod, JWT payload `{userId email name role superadmin/editor}
 
@@ -301,8 +310,10 @@ Known limitations: the file is a JPEG, which all current browsers accept for `re
 - Metadata title template description + metadataBase + OG/Twitter/keywords already implemented; dynamic `generateMetadata` for story artist; story generateMetadata per-post;
 - **Icons**: single brand file `public/kaboomklub-icon.jpg` drives `metadata.icons` (icon/shortcut/apple), `metadata.openGraph.images`, `metadata.twitter.images` and the PWA manifest. `app/favicon.ico` (the Create Next App default) has been removed so no default icon competes with the brand artwork.
 
-- **sitemap.xml** `app/sitemap.ts` all 19 static + 5 category + published stories & artists + playlists events videos; lastmod freq/priority
-- **robots.txt** `app/robots.ts allow / disallow admin; Sitemap: host
+- **sitemap.xml** `app/sitemap.ts` all 19 static + 5 category + published stories & artists + playlists events videos + legal pages; lastmod freq/priority
+- **robots.txt** `app/robots.ts allow / disallow admin + /api; Sitemap: host
+- **Canonical host**: `canonicalBaseUrl()` in `lib/posts.ts` normalises every generated URL (canonicals, sitemap, robots, JSON-LD, story pages) to `https://www.kaboomklub.com`, so the apex→www redirect never emits duplicate-host signals.
+- **Excluded from indexing**: `/admin/*` and `/search` (`robots: noindex`), `/admin/login` (`noindex, nofollow, nocache` via `app/(auth)/layout.tsx`), and `/videos` + `/search` are omitted from the sitemap.
 - **JSON-LD**:
   - Organization (layout: name url logo description social links in head
   - Website + SearchAction target /search?q= home
@@ -317,13 +328,7 @@ Known limitations: the file is a JPEG, which all current browsers accept for `re
 
 ## 13. ANALYTICS
 
-GA4 conditional. Root layout app/layout.tsx injects `<Script strategy="afterInteractive"` afterInteractive:
-```
-if NEXT_PUBLIC_GA_MEASUREMENT_ID set:
-- gtag src from googletagmanager + init anonymize_ip true
-
-If env not not loaded.
-```
+GA4 conditional **and consent-gated**. Root layout renders `<GoogleAnalytics />` which loads `<Script strategy="afterInteractive"` only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set **and** the visitor has granted analytics consent (`hasAnalyticsConsent()`). No GA/gtag request fires before consent, and it never loads under `/admin`. The banner (`CookieConsent.tsx`) writes consent via `lib/consent.ts` (localStorage + `kk-consent-change` event); `CookieSettingsButton.tsx` re-opens it to withdraw/change consent.
 
 Lightweight no packages; no duplicate systems existing analytics added.
 
@@ -337,7 +342,9 @@ Lightweight no packages; no duplicate systems existing analytics added.
 - **Import SSRF guard protocol private host; probe declared size check; actual size destroy if exceeded; no private network blocked.
 - **External URLs unoptimized next/image**; prevent crashes caused whitelist only.
 - **Zod server validation server action input before Mongo writes.
-- **middleware edge route gate + requireSession application double layer.
+- **proxy.ts edge route gate + requireSession application double layer (admin API routes return `401` JSON rather than redirecting).
+- **Security headers** set globally in `next.config.ts`: `Content-Security-Policy`, `Strict-Transport-Security` (preload), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation/browsing-topics disabled), `X-DNS-Prefetch-Control`; `poweredByHeader: false` hides `X-Powered-By`.
+- **Form spam protection**: hidden honeypot field (`components/Honeypot.tsx`) on contact / submit / newsletter; tripped submissions are silently discarded server-side without persisting.
 - **Error messages no stack secrets/logs secrets; try/catch DB safely public pages empty states.
 
 ---
@@ -402,7 +409,17 @@ Semantic HTML heading hierarchy alt text labels focus states form labels links s
 
 ---
 
-## 20. LAUNCH CHECKLIST
+## 20. PRIVACY, COOKIES & LEGAL
+
+- **Consent**: `CookieConsent.tsx` banner with **Accept All / Reject All / Manage Preferences**; choice stored via `lib/consent.ts` (localStorage + events). Non-essential scripts (GA4) are gated behind analytics consent and never load before it.
+- **Withdraw / change consent**: `CookieSettingsButton.tsx` (footer) re-opens the banner via the `kk-open-consent` event.
+- **Pages**: `/privacy` (Privacy Policy), `/cookie-policy` (Cookie Policy), `/terms` (Terms of Service) — shared `LegalLayout`, canonicals set, listed in the sitemap.
+- **Data protection context**: drafted with reference to the **Nigeria Data Protection Act (NDPA)** and the NDPC as supervisory authority. This is **not** a legal certification and should be reviewed by counsel.
+- **Pending owner input** (`lib/legal.ts`): `legalEntityName`, `registeredAddress`, `registrationNumber`, `privacyEmail` are intentionally blank and render as "To be confirmed (see project owner)"; CMS `SiteSettings` contact email/phone are also blank.
+
+---
+
+## 21. LAUNCH CHECKLIST
 
 Before launch verify:
 
@@ -422,6 +439,13 @@ Before launch verify:
 - [x] Next/Image Cloudinary allowlist only safe external
 - [x] Env vars secrets server no client bundles
 - [x] Git tracked clean secrets .gitignore
+- [x] Security headers + CSP + `poweredByHeader` off
+- [x] `middleware.ts` → `proxy.ts` (Next 16 convention)
+- [x] Canonical host normalised to `https://www.kaboomklub.com`
+- [x] Privacy / Cookie Policy / Terms pages + consent banner
+- [x] GA4 gated behind analytics consent
+- [x] Honeypot spam protection on public forms
+- [x] Custom 404 page (`app/not-found.tsx`)
 - [ ] Vercel env configured
 - [ ] MongoDB Atlas network/IP configured
 - [ ] Cloudinary env vars
@@ -430,7 +454,7 @@ Before launch verify:
 
 ---
 
-*Last updated: 2026-09-09*
+*Last updated: 2026-12-04*
 
-*Status: Production build passing. tsc clean. Platform complete & launch ready.*
+*Status: Production build passing. tsc clean. SEO, privacy, security, accessibility & QA audit applied.*
 *Framework: Next.js 16.2.6 App Router (Turbopack)
