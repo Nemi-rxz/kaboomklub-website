@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   description:
     "Discover the music, people, ideas and stories shaping Africa's culture and creative economy. KaboomKlub covers African music, Afrobeats, entertainment, culture, and business.",
   metadataBase: new URL("https://www.kaboomklub.com"),
+  verification: {
+    google: "BnuE64nyAG38d6ifU96jJzv28TyPfu0kPbnL6FxMXHE",
+  },
   applicationName: "KaboomKlub",
   authors: [{ name: "KaboomKlub" }],
   creator: "KaboomKlub",

@@ -314,6 +314,7 @@ Known limitations: the file is a JPEG, which all current browsers accept for `re
 - **robots.txt** `app/robots.ts allow / disallow admin + /api; Sitemap: host
 - **Canonical host**: `canonicalBaseUrl()` in `lib/posts.ts` normalises every generated URL (canonicals, sitemap, robots, JSON-LD, story pages) to `https://www.kaboomklub.com`, so the apex→www redirect never emits duplicate-host signals.
 - **Excluded from indexing**: `/admin/*` and `/search` (`robots: noindex`), `/admin/login` (`noindex, nofollow, nocache` via `app/(auth)/layout.tsx`), and `/videos` + `/search` are omitted from the sitemap.
+- **Search Console**: `metadata.verification.google` in `app/layout.tsx` emits a single `<meta name="google-site-verification">` tag; the DNS TXT record is configured externally by the owner. Sitemap submission is a manual GSC action.
 - **JSON-LD**:
   - Organization (layout: name url logo description social links in head
   - Website + SearchAction target /search?q= home
@@ -330,7 +331,7 @@ Known limitations: the file is a JPEG, which all current browsers accept for `re
 
 GA4 conditional **and consent-gated**. Root layout renders `<GoogleAnalytics />` which loads `<Script strategy="afterInteractive"` only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set **and** the visitor has granted analytics consent (`hasAnalyticsConsent()`). No GA/gtag request fires before consent, and it never loads under `/admin`. The banner (`CookieConsent.tsx`) writes consent via `lib/consent.ts` (localStorage + `kk-consent-change` event); `CookieSettingsButton.tsx` re-opens it to withdraw/change consent.
 
-Lightweight no packages; no duplicate systems existing analytics added.
+Lightweight no packages; no duplicate systems existing analytics added. **Google Tag Manager is intentionally not installed** (GA4 is loaded directly) to avoid duplicate page-view tracking — add a GTM container only if you later migrate GA inside it.
 
 ---
 
